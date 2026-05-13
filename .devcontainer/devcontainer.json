@@ -1,0 +1,34 @@
+{
+    "name": "Agent Zero",
+    "build": {
+        // Build the container image from the local Dockerfile in this folder.
+        "dockerfile": "Dockerfile"
+    },
+    // Map the local project folder to the container's working directory
+    "workspaceMount": "source=${localWorkspaceFolder},target=/app,type=bind,consistency=cached",
+    "workspaceFolder": "/app",
+    
+    // Ensure VS Code processes run as the non-root user
+    "containerUser": "agent",
+    
+    // Customizations for a better dev experience
+    "customizations": {
+        "vscode": {
+            "settings": {
+                "terminal.integrated.defaultProfile.linux": "bash",
+                "terminal.integrated.profiles.linux": {
+                    // Custom shell profile that starts the pi agent automatically.
+                    "Agent-Zero": {
+                        "path": "bash",
+                        "icon": "robot",
+                        "color": "terminal.ansiCyan",
+                        "args": ["-c", "echo 'Beep Boop ...'; echo 'Robot Starting ...'; pi; exec bash"],
+                        "overrideName": true
+                    }
+                }
+            }
+        }
+    },
+    // Refresh the pi CLI on container start so the environment stays current.
+    "postStartCommand": "npm update -g @earendil-works/pi-coding-agent"
+}
